@@ -1,12 +1,25 @@
 import { Image } from 'expo-image';
-import { Platform, StyleSheet } from 'react-native';
+import { Platform, StyleSheet, Button, View, Text, TouchableOpacity } from 'react-native';
+import auth from '@react-native-firebase/auth';
 
 import { HelloWave } from '@/components/HelloWave';
 import ParallaxScrollView from '@/components/ParallaxScrollView';
 import { ThemedText } from '@/components/ThemedText';
 import { ThemedView } from '@/components/ThemedView';
 
+import { Link, useRouter } from 'expo-router';
+
 export default function HomeScreen() {
+  const router = useRouter();
+
+  async function handleLogout() {
+    try {
+      await auth().signOut();
+      console.log('User signed out!');
+    } catch (error) {
+      console.error('Error signing out:', error);
+    }
+  }
   return (
     <ParallaxScrollView
       headerBackgroundColor={{ light: '#A1CEDC', dark: '#1D3D47' }}
@@ -51,10 +64,16 @@ export default function HomeScreen() {
           <ThemedText type="defaultSemiBold">app-example</ThemedText>.
         </ThemedText>
       </ThemedView>
+ <View style={styles.buttonContainer}>
+        <Button title="Sair" onPress={handleLogout} />
+ </View>
+      {/* Link para a tela de pontuação */}
+      <TouchableOpacity style={styles.scoreLink} onPress={() => router.push('/score')}>
+        <ThemedText type="link">Minha Pontuação</ThemedText>
+      </TouchableOpacity>
     </ParallaxScrollView>
   );
 }
-
 const styles = StyleSheet.create({
   titleContainer: {
     flexDirection: 'row',
@@ -71,5 +90,12 @@ const styles = StyleSheet.create({
     bottom: 0,
     left: 0,
     position: 'absolute',
+  },
+ buttonContainer: {
+    marginTop: 20, // Adjust spacing as needed
+  },
+  scoreLink: {
+    marginTop: 10, // Adjust spacing as needed
+    alignSelf: 'center',
   },
 });
