@@ -1,7 +1,6 @@
-import React, { useEffect, useState } from 'react';
-import { View, Text, FlatList, ActivityIndicator, StyleSheet, TouchableOpacity, Alert, TextInput } from 'react-native';
 import firestore from '@react-native-firebase/firestore'; // Assuming firestore is correctly initialized elsewhere
 import { useNavigation } from '@react-navigation/native';
+import { ActivityIndicator, Alert, FlatList, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 
 const DisciplinasListScreen = () => {
   const [disciplinas, setDisciplinas] = useState([]);
@@ -105,7 +104,7 @@ const DisciplinasListScreen = () => {
   return (
     <View style={styles.container}>
       <Text style={styles.title}>Disciplinas Cadastradas</Text>
-      <FlatList
+      <FlatList>
         data={disciplinas}
         keyExtractor={item => item.id}
         renderItem={({ item }) => {
@@ -114,7 +113,7 @@ const DisciplinasListScreen = () => {
           <TouchableOpacity
             style={styles.itemContainer} // Apply item container styles to the touchable wrapper
             onPress={() => { /* Optional: add main item press logic if needed */ }}
-          >
+            >
               <View>
                 <Text style={styles.itemText}>Nome: {nome}</Text>
                 <Text style={styles.itemText}>Nível: {nivel}</Text>
@@ -126,19 +125,21 @@ const DisciplinasListScreen = () => {
                   <TouchableOpacity onPress={() => handleDeleteDiscipline(id)}><Text style={styles.actionButton}>Excluir</Text></TouchableOpacity>
               </View>
               {/* Add the two study mode buttons */}
-              <View style={styles.studyButtonsContainer}>
-                <TouchableOpacity onPress={() => handleStartStudy(id, nome, 'all')}><Text style={styles.studyButton}>Estudar Todas</Text></TouchableOpacity>
-                <TouchableOpacity onPress={() => handleStartStudy(id, nome, 'incorrect')}><Text style={styles.studyButton}>Estudar Erros</Text></TouchableOpacity>
-                 <TextInput
-                  style={styles.numberOfQuestionsInput}
-                  keyboardType="number-pad" // Use number-pad keyboard
-                  placeholder="Nº Questões"
-                  value={numberOfQuestionsInput[id] || ''} // Bind value to state
-                  onChangeText={(text) => setNumberOfQuestionsInput({ ...numberOfQuestionsInput, [id]: text.replace(/[^0-9]/g, '') })} // Update state, allow only numbers
-                />
-              </View>
-          </TouchableOpacity>)}
-      />
+                <View style={styles.studyButtonsContainer}>
+                  <TouchableOpacity onPress={() => handleStartStudy(id, nome, 'all')}><Text style={styles.studyButton}>Estudar Todas</Text></TouchableOpacity>
+                  <TouchableOpacity onPress={() => handleStartStudy(id, nome, 'incorrect')}><Text style={styles.studyButton}>Estudar Erros</Text></TouchableOpacity>
+                  <TextInput
+                    style={styles.numberOfQuestionsInput}
+                    keyboardType="number-pad" // Use number-pad keyboard
+                    placeholder="Nº Questões"
+                    value={numberOfQuestionsInput[id] || ''} // Bind value to state
+                    onChangeText={(text) => setNumberOfQuestionsInput({ ...numberOfQuestionsInput, [id]: text.replace(/[^0-9]/g, '') })} // Update state, allow only numbers
+                  />
+            </View>
+          </TouchableOpacity>
+          );
+        }}
+      </FlatList>
     </View>
   );
 };
