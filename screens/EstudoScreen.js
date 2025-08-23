@@ -43,7 +43,7 @@ const StudyScreen = () => {
           if (mode === 'incorrect' && user) {
             // Fetch all incorrect question IDs for this discipline
             const allIncorrectIds = await fetchIncorrectQuestionIdsForDiscipline(user.uid, disciplinaId);
-            
+
             if (allIncorrectIds.length > 0) {
               // Firestore `in` query is limited to 10 values. For more, you need multiple queries.
               // This is a simplified approach; for more than 10, you'd need a more robust solution.
@@ -65,7 +65,7 @@ const StudyScreen = () => {
 
           // Apply number of questions limit and shuffle the selected subset
           let finalQuestions = fetchedQuestions;
-          
+
           // Only apply shuffling and limiting if in 'all' mode, or if in 'incorrect' mode and more than 10 incorrect questions were found (handled by Firestore limit already)
           if (mode === 'all') {
               finalQuestions = shuffleArray(fetchedQuestions);
@@ -73,7 +73,7 @@ const StudyScreen = () => {
                  finalQuestions = finalQuestions.slice(0, numberOfQuestions);
               }
           } // For 'incorrect' mode, the shuffling and limiting for the IN query is handled above
-          
+
           setQuestions(finalQuestions);
         } else {
           setQuestions([]); // No disciplineId provided
@@ -100,7 +100,7 @@ const StudyScreen = () => {
   useEffect(() => {
     if (questions.length > 0) {
       const currentQuestion = questions[currentQuestionIndex];
-      
+
       if (currentQuestion.tempoLimite !== undefined && currentQuestion.tempoLimite !== null) {
         setTimeLeft(currentQuestion.tempoLimite); // Initialize with tempoLimite
       } else {
@@ -131,10 +131,12 @@ const StudyScreen = () => {
     }
     // Store result when time is up, only if not already added by handleAnswerSelect
     if (!sessionResults.find(res => res.questionId === questions[currentQuestionIndex].id)) {
- ...prevResults,
- { questionId: questions[currentQuestionIndex].id, isCorrect: false, selectedAnswerIndex: null, disciplinaId: route.params?.disciplinaId }
-    ]); // Store result when time is up
+      setSessionResults(prevResults => [
+        ...prevResults,
+        { questionId: questions[currentQuestionIndex].id, isCorrect: false, selectedAnswerIndex: null, disciplinaId: route.params?.disciplinaId }
+      ]); // Store result when time is up
  saveQuestionHistory({ question: questions[currentQuestionIndex], isCorrect: false, selectedAnswerIndex: null, disciplinaId: route.params?.disciplinaId });
+    }
   };
 
   const handleAnswerSelect = (index) => {
@@ -149,7 +151,7 @@ const StudyScreen = () => {
       if (correct) {
  setScore(prevScore => prevScore + 1); // Increment score if correct
       }
-      
+
       setSessionResults(prevResults => [
         ...prevResults,
         { questionId: currentQuestion.id, isCorrect: correct, selectedAnswerIndex: index, disciplinaId: route.params?.disciplinaId }
@@ -158,7 +160,7 @@ const StudyScreen = () => {
 
 
       setTimeLeft(0); // Stop the timer immediately on answer
-    } 
+    }
   };
 
   const handleNextQuestion = () => {
@@ -242,6 +244,8 @@ const StudyScreen = () => {
   };
 
   const currentQuestion = questions[currentQuestionIndex]; // Access current question after loading check
+  useEffect(() => {
+
   }, [currentQuestion]);
 
   // Helper function to format time
@@ -274,7 +278,7 @@ const StudyScreen = () => {
   return (
     <ScrollView style={styles.container}>
       <Text style={styles.questionText}>{currentQuestion.texto}</Text>
-      
+
       <View style={styles.optionsContainer}>
         {currentQuestion.opcoes && shuffleArray([...currentQuestion.opcoes]).map((opcao, index, shuffledArray) => {
           // Calculate correct index based on the currently shuffled array
@@ -300,7 +304,7 @@ const StudyScreen = () => {
           >
             <Text style={styles.optionText}>{`${String.fromCharCode(65 + index)}. ${opcao}`}</Text>
           </TouchableOpacity>)}
-        ))}
+        )}
       </View>
 
       {timeLeft !== null && <Text style={styles.timerText}>{formatTime(timeLeft)}</Text>}
@@ -321,6 +325,8 @@ const StudyScreen = () => {
       )}
       <Text style={styles.scoreText}>Pontuação: {score}</Text>
       <Button title="Próxima Questão" onPress={handleNextQuestion} disabled={!answered && timeLeft > 0} />
+    </ScrollView>
+  );
 };
 
 
@@ -397,7 +403,7 @@ const styles = StyleSheet.create({
  explanationContainer: {
     backgroundColor: '#e9ecef', // Light gray background
     padding: 10,
-    borderRadius: 5,  
+    borderRadius: 5,
     marginTop: 10,
   },
   explanationLabel: {

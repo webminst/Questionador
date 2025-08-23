@@ -137,7 +137,6 @@ const DisciplinasListScreen = () => {
                   onChangeText={(text) => setNumberOfQuestionsInput({ ...numberOfQuestionsInput, [id]: text.replace(/[^0-9]/g, '') })} // Update state, allow only numbers
                 />
               </View>
-            </View>
           </TouchableOpacity>)}
       />
     </View>
